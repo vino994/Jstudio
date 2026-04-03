@@ -1,0 +1,1213 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JStudio — Digital Excellence</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+  :root {
+    --black: #050608;
+    --deep: #08090f;
+    --card: #0d0e18;
+    --border: rgba(255,255,255,0.06);
+    --gold: #f5c842;
+    --cyan: #00e5ff;
+    --violet: #7c3aed;
+    --white: #f0f0f8;
+    --muted: #6b6b8a;
+  }
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+background: var(–black);
+color: var(–white);
+font-family: ‘DM Sans’, sans-serif;
+overflow-x: hidden;
+cursor: none;
+}
+
+/* Custom cursor */
+.cursor {
+position: fixed;
+width: 10px; height: 10px;
+background: var(–cyan);
+border-radius: 50%;
+pointer-events: none;
+z-index: 9999;
+transform: translate(-50%, -50%);
+transition: width .2s, height .2s, background .2s;
+mix-blend-mode: difference;
+}
+.cursor-ring {
+position: fixed;
+width: 36px; height: 36px;
+border: 1.5px solid var(–cyan);
+border-radius: 50%;
+pointer-events: none;
+z-index: 9998;
+transform: translate(-50%, -50%);
+transition: all .12s ease;
+opacity: 0.6;
+}
+
+/* NAV */
+nav {
+position: fixed;
+top: 0; left: 0; right: 0;
+z-index: 100;
+display: flex;
+justify-content: space-between;
+align-items: center;
+padding: 22px 6vw;
+background: rgba(5,6,8,0.7);
+backdrop-filter: blur(20px);
+border-bottom: 1px solid var(–border);
+}
+.nav-logo {
+font-family: ‘Bebas Neue’, sans-serif;
+font-size: 2rem;
+letter-spacing: 4px;
+background: linear-gradient(135deg, var(–gold), var(–cyan));
+-webkit-background-clip: text;
+-webkit-text-fill-color: transparent;
+background-clip: text;
+}
+.nav-links {
+display: flex;
+gap: 36px;
+list-style: none;
+}
+.nav-links a {
+font-family: ‘Syne’, sans-serif;
+font-size: 0.8rem;
+font-weight: 600;
+letter-spacing: 2px;
+text-transform: uppercase;
+color: var(–muted);
+text-decoration: none;
+transition: color .3s;
+}
+.nav-links a:hover { color: var(–cyan); }
+.nav-cta {
+font-family: ‘Syne’, sans-serif;
+font-size: 0.78rem;
+font-weight: 700;
+letter-spacing: 2px;
+text-transform: uppercase;
+padding: 10px 24px;
+border: 1.5px solid var(–gold);
+color: var(–gold);
+background: transparent;
+border-radius: 4px;
+cursor: none;
+text-decoration: none;
+transition: background .3s, color .3s;
+}
+.nav-cta:hover { background: var(–gold); color: var(–black); }
+
+/* HERO */
+#hero {
+position: relative;
+width: 100%;
+height: 100vh;
+display: flex;
+align-items: center;
+justify-content: center;
+overflow: hidden;
+}
+#three-canvas {
+position: absolute;
+inset: 0;
+width: 100%;
+height: 100%;
+z-index: 0;
+}
+.hero-content {
+position: relative;
+z-index: 2;
+text-align: center;
+padding: 0 20px;
+}
+.hero-eyebrow {
+font-family: ‘Syne’, sans-serif;
+font-size: 0.75rem;
+font-weight: 700;
+letter-spacing: 5px;
+text-transform: uppercase;
+color: var(–cyan);
+margin-bottom: 24px;
+opacity: 0;
+animation: fadeUp .8s .3s forwards;
+}
+.hero-title {
+font-family: ‘Bebas Neue’, sans-serif;
+font-size: clamp(5rem, 14vw, 13rem);
+line-height: 0.9;
+letter-spacing: -2px;
+opacity: 0;
+animation: fadeUp .9s .5s forwards;
+}
+.hero-title .line1 {
+display: block;
+background: linear-gradient(90deg, var(–white) 40%, var(–gold));
+-webkit-background-clip: text;
+-webkit-text-fill-color: transparent;
+background-clip: text;
+}
+.hero-title .line2 {
+display: block;
+background: linear-gradient(90deg, var(–cyan), var(–violet));
+-webkit-background-clip: text;
+-webkit-text-fill-color: transparent;
+background-clip: text;
+}
+.hero-sub {
+font-size: 1.05rem;
+font-weight: 300;
+color: var(–muted);
+margin: 32px auto 0;
+max-width: 540px;
+line-height: 1.8;
+opacity: 0;
+animation: fadeUp .9s .75s forwards;
+}
+.hero-actions {
+display: flex;
+gap: 20px;
+justify-content: center;
+margin-top: 40px;
+opacity: 0;
+animation: fadeUp .9s 1s forwards;
+}
+.btn-primary {
+font-family: ‘Syne’, sans-serif;
+font-weight: 700;
+font-size: 0.82rem;
+letter-spacing: 2px;
+text-transform: uppercase;
+padding: 16px 38px;
+background: linear-gradient(135deg, var(–gold), #e0a800);
+color: var(–black);
+border: none;
+border-radius: 4px;
+cursor: none;
+text-decoration: none;
+transition: transform .3s, box-shadow .3s;
+}
+.btn-primary:hover {
+transform: translateY(-3px);
+box-shadow: 0 20px 50px rgba(245,200,66,0.35);
+}
+.btn-ghost {
+font-family: ‘Syne’, sans-serif;
+font-weight: 700;
+font-size: 0.82rem;
+letter-spacing: 2px;
+text-transform: uppercase;
+padding: 16px 38px;
+border: 1.5px solid rgba(255,255,255,0.2);
+color: var(–white);
+background: transparent;
+border-radius: 4px;
+cursor: none;
+text-decoration: none;
+transition: border-color .3s, background .3s;
+}
+.btn-ghost:hover { border-color: var(–cyan); background: rgba(0,229,255,0.05); }
+
+.scroll-indicator {
+position: absolute;
+bottom: 36px;
+left: 50%;
+transform: translateX(-50%);
+z-index: 2;
+display: flex;
+flex-direction: column;
+align-items: center;
+gap: 8px;
+opacity: 0;
+animation: fadeUp .9s 1.4s forwards;
+}
+.scroll-indicator span {
+font-family: ‘Syne’, sans-serif;
+font-size: 0.65rem;
+letter-spacing: 3px;
+text-transform: uppercase;
+color: var(–muted);
+}
+.scroll-line {
+width: 1px;
+height: 48px;
+background: linear-gradient(to bottom, var(–cyan), transparent);
+animation: scrollPulse 2s infinite;
+}
+
+/* TICKER */
+.ticker-wrap {
+overflow: hidden;
+background: var(–gold);
+padding: 12px 0;
+border-top: 1px solid rgba(0,0,0,0.1);
+border-bottom: 1px solid rgba(0,0,0,0.1);
+}
+.ticker-track {
+display: flex;
+gap: 0;
+animation: ticker 28s linear infinite;
+white-space: nowrap;
+}
+.ticker-item {
+font-family: ‘Bebas Neue’, sans-serif;
+font-size: 1.1rem;
+letter-spacing: 3px;
+color: var(–black);
+padding: 0 40px;
+flex-shrink: 0;
+}
+.ticker-dot {
+color: rgba(0,0,0,0.4);
+}
+
+/* SECTION COMMONS */
+section { padding: 120px 6vw; }
+.section-label {
+font-family: ‘Syne’, sans-serif;
+font-size: 0.7rem;
+font-weight: 700;
+letter-spacing: 5px;
+text-transform: uppercase;
+color: var(–cyan);
+margin-bottom: 16px;
+display: flex;
+align-items: center;
+gap: 12px;
+}
+.section-label::before {
+content: ‘’;
+display: inline-block;
+width: 30px;
+height: 1px;
+background: var(–cyan);
+}
+.section-title {
+font-family: ‘Bebas Neue’, sans-serif;
+font-size: clamp(3rem, 6vw, 5.5rem);
+line-height: 1;
+letter-spacing: 1px;
+margin-bottom: 16px;
+}
+.section-title span {
+background: linear-gradient(90deg, var(–gold), var(–cyan));
+-webkit-background-clip: text;
+-webkit-text-fill-color: transparent;
+background-clip: text;
+}
+
+/* SERVICES */
+#services { background: var(–deep); }
+.services-header {
+display: flex;
+justify-content: space-between;
+align-items: flex-end;
+margin-bottom: 70px;
+flex-wrap: wrap;
+gap: 24px;
+}
+.services-desc {
+max-width: 380px;
+color: var(–muted);
+font-size: 1rem;
+line-height: 1.8;
+}
+.services-grid {
+display: grid;
+grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+gap: 2px;
+}
+.service-card {
+background: var(–card);
+border: 1px solid var(–border);
+padding: 40px 36px;
+position: relative;
+overflow: hidden;
+transition: transform .4s cubic-bezier(.23,1,.32,1), border-color .4s;
+cursor: none;
+group: true;
+}
+.service-card::before {
+content: ‘’;
+position: absolute;
+inset: 0;
+background: linear-gradient(135deg, rgba(0,229,255,0.04), transparent);
+opacity: 0;
+transition: opacity .4s;
+}
+.service-card:hover { transform: translateY(-6px); border-color: rgba(0,229,255,0.3); }
+.service-card:hover::before { opacity: 1; }
+.service-card:hover .service-icon { transform: scale(1.1) rotate(-8deg); }
+.service-num {
+font-family: ‘Bebas Neue’, sans-serif;
+font-size: 0.85rem;
+letter-spacing: 3px;
+color: var(–muted);
+margin-bottom: 24px;
+opacity: 0.4;
+}
+.service-icon {
+font-size: 2.4rem;
+margin-bottom: 20px;
+display: block;
+transition: transform .4s;
+}
+.service-name {
+font-family: ‘Syne’, sans-serif;
+font-size: 1.1rem;
+font-weight: 700;
+margin-bottom: 12px;
+color: var(–white);
+}
+.service-desc {
+font-size: 0.88rem;
+color: var(–muted);
+line-height: 1.8;
+}
+.service-arrow {
+position: absolute;
+bottom: 28px;
+right: 28px;
+font-size: 1.3rem;
+color: var(–gold);
+opacity: 0;
+transform: translateX(-8px);
+transition: opacity .3s, transform .3s;
+}
+.service-card:hover .service-arrow { opacity: 1; transform: translateX(0); }
+
+/* ABOUT / STATS */
+#about {
+display: grid;
+grid-template-columns: 1fr 1fr;
+gap: 100px;
+align-items: center;
+}
+.about-visual {
+position: relative;
+height: 520px;
+}
+.about-box {
+position: absolute;
+border-radius: 8px;
+overflow: hidden;
+}
+.about-box-main {
+width: 75%;
+height: 75%;
+top: 0; right: 0;
+background: linear-gradient(135deg, #0a0b15 0%, #111230 100%);
+border: 1px solid var(–border);
+display: flex;
+align-items: center;
+justify-content: center;
+animation: float 5s ease-in-out infinite;
+}
+.about-box-accent {
+width: 48%;
+height: 46%;
+bottom: 0; left: 0;
+background: linear-gradient(135deg, var(–violet), #0a001f);
+animation: float 6s ease-in-out 1s infinite;
+}
+.js-3d-text {
+font-family: ‘Bebas Neue’, sans-serif;
+font-size: 6rem;
+background: linear-gradient(135deg, var(–gold), var(–cyan));
+-webkit-background-clip: text;
+-webkit-text-fill-color: transparent;
+background-clip: text;
+filter: drop-shadow(0 0 30px rgba(245,200,66,0.4));
+}
+.stats-row {
+display: grid;
+grid-template-columns: 1fr 1fr;
+gap: 28px;
+margin-top: 48px;
+}
+.stat-box {
+padding: 28px;
+border: 1px solid var(–border);
+border-radius: 6px;
+background: var(–card);
+position: relative;
+overflow: hidden;
+}
+.stat-box::after {
+content: ‘’;
+position: absolute;
+top: 0; left: 0; right: 0;
+height: 2px;
+background: linear-gradient(90deg, var(–gold), var(–cyan));
+}
+.stat-num {
+font-family: ‘Bebas Neue’, sans-serif;
+font-size: 3.2rem;
+line-height: 1;
+background: linear-gradient(90deg, var(–gold), var(–cyan));
+-webkit-background-clip: text;
+-webkit-text-fill-color: transparent;
+background-clip: text;
+}
+.stat-label {
+font-size: 0.82rem;
+color: var(–muted);
+margin-top: 6px;
+font-family: ‘Syne’, sans-serif;
+letter-spacing: 1px;
+}
+
+/* PROCESS */
+#process { background: var(–deep); }
+.process-steps {
+display: grid;
+grid-template-columns: repeat(4, 1fr);
+gap: 0;
+margin-top: 70px;
+position: relative;
+}
+.process-steps::before {
+content: ‘’;
+position: absolute;
+top: 32px; left: 12%;
+right: 12%;
+height: 1px;
+background: linear-gradient(90deg, var(–gold), var(–cyan), var(–violet), var(–gold));
+z-index: 0;
+}
+.process-step {
+text-align: center;
+padding: 0 20px;
+position: relative;
+z-index: 1;
+}
+.step-num {
+width: 64px; height: 64px;
+margin: 0 auto 28px;
+border-radius: 50%;
+background: var(–card);
+border: 1.5px solid var(–gold);
+display: flex;
+align-items: center;
+justify-content: center;
+font-family: ‘Bebas Neue’, sans-serif;
+font-size: 1.4rem;
+color: var(–gold);
+transition: background .4s, transform .4s;
+}
+.process-step:hover .step-num {
+background: var(–gold);
+color: var(–black);
+transform: scale(1.1);
+}
+.step-title {
+font-family: ‘Syne’, sans-serif;
+font-weight: 700;
+font-size: 1rem;
+margin-bottom: 10px;
+}
+.step-desc {
+font-size: 0.83rem;
+color: var(–muted);
+line-height: 1.7;
+}
+
+/* CTA BAND */
+.cta-band {
+background: linear-gradient(135deg, #0a0220, #02101a);
+border-top: 1px solid rgba(0,229,255,0.1);
+border-bottom: 1px solid rgba(0,229,255,0.1);
+padding: 80px 6vw;
+text-align: center;
+position: relative;
+overflow: hidden;
+}
+.cta-band::before {
+content: ‘’;
+position: absolute;
+width: 600px; height: 600px;
+background: radial-gradient(circle, rgba(124,58,237,0.15) 0%, transparent 70%);
+left: -100px; top: 50%;
+transform: translateY(-50%);
+}
+.cta-band::after {
+content: ‘’;
+position: absolute;
+width: 500px; height: 500px;
+background: radial-gradient(circle, rgba(0,229,255,0.1) 0%, transparent 70%);
+right: -80px; top: 50%;
+transform: translateY(-50%);
+}
+.cta-band h2 {
+font-family: ‘Bebas Neue’, sans-serif;
+font-size: clamp(2.8rem, 6vw, 5rem);
+line-height: 1.05;
+margin-bottom: 20px;
+position: relative; z-index: 1;
+}
+.cta-band p {
+color: var(–muted);
+font-size: 1rem;
+margin-bottom: 36px;
+position: relative; z-index: 1;
+}
+
+/* CONTACT */
+#contact {
+display: grid;
+grid-template-columns: 1fr 1fr;
+gap: 80px;
+align-items: start;
+}
+.contact-info { padding-top: 20px; }
+.contact-detail {
+display: flex;
+align-items: center;
+gap: 18px;
+padding: 24px 0;
+border-bottom: 1px solid var(–border);
+}
+.contact-icon {
+width: 44px; height: 44px;
+background: var(–card);
+border: 1px solid var(–border);
+border-radius: 8px;
+display: flex;
+align-items: center;
+justify-content: center;
+font-size: 1.1rem;
+flex-shrink: 0;
+}
+.contact-text a {
+color: var(–white);
+text-decoration: none;
+font-size: 1rem;
+transition: color .3s;
+}
+.contact-text a:hover { color: var(–cyan); }
+.contact-label {
+font-family: ‘Syne’, sans-serif;
+font-size: 0.7rem;
+letter-spacing: 2px;
+text-transform: uppercase;
+color: var(–muted);
+margin-bottom: 4px;
+}
+.social-row {
+display: flex;
+gap: 14px;
+margin-top: 36px;
+}
+.social-btn {
+width: 48px; height: 48px;
+border: 1.5px solid var(–border);
+border-radius: 8px;
+display: flex;
+align-items: center;
+justify-content: center;
+font-size: 1.2rem;
+text-decoration: none;
+color: var(–muted);
+background: var(–card);
+transition: border-color .3s, color .3s, transform .3s;
+cursor: none;
+}
+.social-btn:hover { transform: translateY(-4px); border-color: var(–gold); color: var(–gold); }
+
+.contact-form {
+background: var(–card);
+border: 1px solid var(–border);
+border-radius: 12px;
+padding: 48px 40px;
+}
+.form-group { margin-bottom: 24px; }
+.form-group label {
+display: block;
+font-family: ‘Syne’, sans-serif;
+font-size: 0.72rem;
+letter-spacing: 2px;
+text-transform: uppercase;
+color: var(–muted);
+margin-bottom: 10px;
+}
+.form-group input,
+.form-group textarea,
+.form-group select {
+width: 100%;
+background: rgba(255,255,255,0.03);
+border: 1px solid var(–border);
+border-radius: 6px;
+padding: 14px 18px;
+color: var(–white);
+font-family: ‘DM Sans’, sans-serif;
+font-size: 0.95rem;
+outline: none;
+transition: border-color .3s;
+-webkit-appearance: none;
+}
+.form-group input:focus,
+.form-group textarea:focus,
+.form-group select:focus {
+border-color: var(–cyan);
+}
+.form-group textarea { height: 120px; resize: vertical; }
+.form-group select { cursor: none; }
+.form-group select option { background: var(–card); }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+/* FOOTER */
+footer {
+background: var(–deep);
+border-top: 1px solid var(–border);
+padding: 40px 6vw;
+display: flex;
+justify-content: space-between;
+align-items: center;
+flex-wrap: wrap;
+gap: 16px;
+}
+.footer-logo {
+font-family: ‘Bebas Neue’, sans-serif;
+font-size: 1.6rem;
+letter-spacing: 4px;
+background: linear-gradient(135deg, var(–gold), var(–cyan));
+-webkit-background-clip: text;
+-webkit-text-fill-color: transparent;
+background-clip: text;
+}
+.footer-copy {
+font-size: 0.82rem;
+color: var(–muted);
+}
+.footer-links {
+display: flex;
+gap: 28px;
+list-style: none;
+}
+.footer-links a {
+font-family: ‘Syne’, sans-serif;
+font-size: 0.72rem;
+letter-spacing: 2px;
+text-transform: uppercase;
+color: var(–muted);
+text-decoration: none;
+transition: color .3s;
+}
+.footer-links a:hover { color: var(–white); }
+
+/* ANIMATIONS */
+@keyframes fadeUp {
+from { opacity: 0; transform: translateY(30px); }
+to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes float {
+0%, 100% { transform: translateY(0px); }
+50%       { transform: translateY(-14px); }
+}
+@keyframes scrollPulse {
+0%   { opacity: 0; transform: scaleY(0); transform-origin: top; }
+50%  { opacity: 1; }
+100% { opacity: 0; transform: scaleY(1); transform-origin: top; }
+}
+@keyframes ticker {
+0%   { transform: translateX(0); }
+100% { transform: translateX(-50%); }
+}
+
+/* SCROLL REVEAL */
+.reveal {
+opacity: 0;
+transform: translateY(40px);
+transition: opacity .8s cubic-bezier(.23,1,.32,1), transform .8s cubic-bezier(.23,1,.32,1);
+}
+.reveal.visible { opacity: 1; transform: translateY(0); }
+.reveal-delay-1 { transition-delay: .1s; }
+.reveal-delay-2 { transition-delay: .2s; }
+.reveal-delay-3 { transition-delay: .3s; }
+.reveal-delay-4 { transition-delay: .4s; }
+
+/* NOISE GRAIN OVERLAY */
+body::after {
+content: ‘’;
+position: fixed;
+inset: 0;
+pointer-events: none;
+z-index: 1000;
+opacity: 0.025;
+background-image: url(“data:image/svg+xml,%3Csvg viewBox=‘0 0 256 256’ xmlns=‘http://www.w3.org/2000/svg’%3E%3Cfilter id=‘noise’%3E%3CfeTurbulence type=‘fractalNoise’ baseFrequency=‘0.9’ numOctaves=‘4’ stitchTiles=‘stitch’/%3E%3C/filter%3E%3Crect width=‘100%25’ height=‘100%25’ filter=‘url(%23noise)’ opacity=‘1’/%3E%3C/svg%3E”);
+background-size: 200px 200px;
+}
+
+@media (max-width: 900px) {
+#about, #contact { grid-template-columns: 1fr; gap: 50px; }
+.process-steps { grid-template-columns: 1fr 1fr; }
+.process-steps::before { display: none; }
+.about-visual { height: 320px; }
+.nav-links { display: none; }
+.services-header { flex-direction: column; }
+}
+@media (max-width: 600px) {
+.process-steps { grid-template-columns: 1fr; }
+.form-row { grid-template-columns: 1fr; }
+.stats-row { grid-template-columns: 1fr; }
+}
+</style>
+
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+
+<nav>
+  <div class="nav-logo">JStudio</div>
+  <ul class="nav-links">
+    <li><a href="#services">Services</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#process">Process</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <a href="#contact" class="nav-cta">Get a Quote</a>
+</nav>
+
+<!-- HERO -->
+
+<section id="hero">
+  <canvas id="three-canvas"></canvas>
+  <div class="hero-content">
+    <p class="hero-eyebrow">Digital Solutions for Modern Businesses</p>
+    <h1 class="hero-title">
+      <span class="line1">Build.</span>
+      <span class="line2">Grow.</span>
+    </h1>
+    <p class="hero-sub">
+      We craft stunning websites, smart software, and powerful digital experiences that transform your business.
+    </p>
+    <div class="hero-actions">
+      <a href="#services" class="btn-primary">Explore Services</a>
+      <a href="#contact" class="btn-ghost">Start a Project</a>
+    </div>
+  </div>
+  <div class="scroll-indicator">
+    <span>Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- TICKER -->
+
+<div class="ticker-wrap">
+  <div class="ticker-track">
+    <span class="ticker-item">Web Development <span class="ticker-dot">◆</span></span>
+    <span class="ticker-item">Logo Design <span class="ticker-dot">◆</span></span>
+    <span class="ticker-item">Digital Invitations <span class="ticker-dot">◆</span></span>
+    <span class="ticker-item">Software Solutions <span class="ticker-dot">◆</span></span>
+    <span class="ticker-item">Billing Systems <span class="ticker-dot">◆</span></span>
+    <span class="ticker-item">Admin & RBAC <span class="ticker-dot">◆</span></span>
+    <span class="ticker-item">Photo Editing <span class="ticker-dot">◆</span></span>
+    <span class="ticker-item">Business Growth <span class="ticker-dot">◆</span></span>
+    <!-- duplicate for seamless loop -->
+    <span class="ticker-item">Web Development <span class="ticker-dot">◆</span></span>
+    <span class="ticker-item">Logo Design <span class="ticker-dot">◆</span></span>
+    <span class="ticker-item">Digital Invitations <span class="ticker-dot">◆</span></span>
+    <span class="ticker-item">Software Solutions <span class="ticker-dot">◆</span></span>
+    <span class="ticker-item">Billing Systems <span class="ticker-dot">◆</span></span>
+    <span class="ticker-item">Admin & RBAC <span class="ticker-dot">◆</span></span>
+    <span class="ticker-item">Photo Editing <span class="ticker-dot">◆</span></span>
+    <span class="ticker-item">Business Growth <span class="ticker-dot">◆</span></span>
+  </div>
+</div>
+
+<!-- SERVICES -->
+
+<section id="services">
+  <div class="services-header">
+    <div>
+      <div class="section-label reveal">What We Do</div>
+      <h2 class="section-title reveal reveal-delay-1">Our <span>Services</span></h2>
+    </div>
+    <p class="services-desc reveal reveal-delay-2">
+      From idea to launch — every digital need your business has, we solve it with precision and style.
+    </p>
+  </div>
+  <div class="services-grid">
+    <div class="service-card reveal">
+      <div class="service-num">01</div>
+      <span class="service-icon">🌐</span>
+      <div class="service-name">Web Development</div>
+      <p class="service-desc">Responsive, high-performance websites tailored for your brand and audience.</p>
+      <div class="service-arrow">→</div>
+    </div>
+    <div class="service-card reveal reveal-delay-1">
+      <div class="service-num">02</div>
+      <span class="service-icon">🎨</span>
+      <div class="service-name">UI/UX Design</div>
+      <p class="service-desc">Pixel-perfect interfaces that convert visitors into loyal customers.</p>
+      <div class="service-arrow">→</div>
+    </div>
+    <div class="service-card reveal reveal-delay-2">
+      <div class="service-num">03</div>
+      <span class="service-icon">✦</span>
+      <div class="service-name">Logo Design</div>
+      <p class="service-desc">Iconic brand identities that make your business instantly recognizable.</p>
+      <div class="service-arrow">→</div>
+    </div>
+    <div class="service-card reveal reveal-delay-3">
+      <div class="service-num">04</div>
+      <span class="service-icon">📸</span>
+      <div class="service-name">Photo Editing</div>
+      <p class="service-desc">Professional retouching and editing that makes your imagery shine.</p>
+      <div class="service-arrow">→</div>
+    </div>
+    <div class="service-card reveal">
+      <div class="service-num">05</div>
+      <span class="service-icon">💌</span>
+      <div class="service-name">Digital Invitations</div>
+      <p class="service-desc">Beautiful animated e-invites for weddings, events, and celebrations.</p>
+      <div class="service-arrow">→</div>
+    </div>
+    <div class="service-card reveal reveal-delay-1">
+      <div class="service-num">06</div>
+      <span class="service-icon">🔐</span>
+      <div class="service-name">Admin & RBAC Systems</div>
+      <p class="service-desc">Secure dashboards with role-based access control for your team.</p>
+      <div class="service-arrow">→</div>
+    </div>
+    <div class="service-card reveal reveal-delay-2">
+      <div class="service-num">07</div>
+      <span class="service-icon">⚙️</span>
+      <div class="service-name">Custom Software</div>
+      <p class="service-desc">Tailor-built applications to automate and accelerate your operations.</p>
+      <div class="service-arrow">→</div>
+    </div>
+    <div class="service-card reveal reveal-delay-3">
+      <div class="service-num">08</div>
+      <span class="service-icon">🧾</span>
+      <div class="service-name">Billing & ERP Systems</div>
+      <p class="service-desc">Smart billing, invoicing, and business management solutions.</p>
+      <div class="service-arrow">→</div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+
+<section id="about" style="padding: 120px 6vw;">
+  <div class="about-visual">
+    <div class="about-box about-box-main">
+      <div class="js-3d-text">JS</div>
+    </div>
+    <div class="about-box about-box-accent"></div>
+  </div>
+  <div class="about-text">
+    <div class="section-label reveal">Who We Are</div>
+    <h2 class="section-title reveal reveal-delay-1">Turning Ideas<br><span>Into Reality</span></h2>
+    <p class="reveal reveal-delay-2" style="color:var(--muted); line-height:1.9; font-size:1rem; margin-top:12px;">
+      JStudio is a full-service digital agency dedicated to helping businesses grow through design, technology, and strategy. We bring enterprise-level thinking to every project — no matter the size.
+    </p>
+    <div class="stats-row">
+      <div class="stat-box reveal reveal-delay-1">
+        <div class="stat-num" data-target="150">0+</div>
+        <div class="stat-label">Projects Delivered</div>
+      </div>
+      <div class="stat-box reveal reveal-delay-2">
+        <div class="stat-num" data-target="100">0%</div>
+        <div class="stat-label">Client Satisfaction</div>
+      </div>
+      <div class="stat-box reveal reveal-delay-3">
+        <div class="stat-num">8+</div>
+        <div class="stat-label">Core Services</div>
+      </div>
+      <div class="stat-box reveal reveal-delay-4">
+        <div class="stat-num">24/7</div>
+        <div class="stat-label">Support & Maintenance</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROCESS -->
+
+<section id="process">
+  <div style="text-align:center; max-width:600px; margin:0 auto;">
+    <div class="section-label reveal" style="justify-content:center;">How We Work</div>
+    <h2 class="section-title reveal reveal-delay-1" style="text-align:center;">Our <span>Process</span></h2>
+  </div>
+  <div class="process-steps">
+    <div class="process-step reveal">
+      <div class="step-num">01</div>
+      <div class="step-title">Discovery</div>
+      <p class="step-desc">Understanding your goals, audience, and vision through in-depth consultation.</p>
+    </div>
+    <div class="process-step reveal reveal-delay-1">
+      <div class="step-num">02</div>
+      <div class="step-title">Strategy</div>
+      <p class="step-desc">Crafting a detailed roadmap covering design, tech stack, and timelines.</p>
+    </div>
+    <div class="process-step reveal reveal-delay-2">
+      <div class="step-num">03</div>
+      <div class="step-title">Build</div>
+      <p class="step-desc">Precision development and design with regular progress checkpoints.</p>
+    </div>
+    <div class="process-step reveal reveal-delay-3">
+      <div class="step-num">04</div>
+      <div class="step-title">Launch</div>
+      <p class="step-desc">Rigorous testing, deployment, and post-launch support to ensure success.</p>
+    </div>
+  </div>
+</section>
+
+<!-- CTA BAND -->
+
+<div class="cta-band">
+  <h2 class="reveal">Ready to Build<br><span style="background:linear-gradient(90deg,var(--gold),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">Something Great?</span></h2>
+  <p class="reveal reveal-delay-1">Let's talk about your next project. No obligation — just ideas.</p>
+  <a href="#contact" class="btn-primary reveal reveal-delay-2">Start Your Project</a>
+</div>
+
+<!-- CONTACT -->
+
+<section id="contact">
+  <div class="contact-info">
+    <div class="section-label reveal">Get In Touch</div>
+    <h2 class="section-title reveal reveal-delay-1">Let's <span>Talk</span></h2>
+    <p class="reveal reveal-delay-2" style="color:var(--muted); line-height:1.9; margin-bottom:8px; font-size:0.98rem;">
+      Have a project in mind? We'd love to hear about it. Reach out and let's create something amazing together.
+    </p>
+    <div class="contact-detail reveal">
+      <div class="contact-icon">📞</div>
+      <div class="contact-text">
+        <div class="contact-label">Phone</div>
+        <a href="tel:+919380334317">+91 93803 34317</a>
+      </div>
+    </div>
+    <div class="contact-detail reveal">
+      <div class="contact-icon">✉️</div>
+      <div class="contact-text">
+        <div class="contact-label">Email</div>
+        <a href="mailto:vinodjayasudha@gmail.com">vinodjayasudha@gmail.com</a>
+      </div>
+    </div>
+    <div class="contact-detail reveal">
+      <div class="contact-icon">📍</div>
+      <div class="contact-text">
+        <div class="contact-label">Based In</div>
+        <span style="color:var(--white); font-size:1rem;">India</span>
+      </div>
+    </div>
+    <div class="social-row reveal">
+      <a href="#" class="social-btn" title="Facebook" aria-label="Facebook">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+      </a>
+      <a href="#" class="social-btn" title="Instagram" aria-label="Instagram">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><circle cx="12" cy="12" r="3.5"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+      </a>
+      <a href="#" class="social-btn" title="YouTube" aria-label="YouTube">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.95-1.96C18.88 4 12 4 12 4s-6.88 0-8.59.46A2.78 2.78 0 0 0 1.46 6.42 29 29 0 0 0 1 12a29 29 0 0 0 .46 5.58A2.78 2.78 0 0 0 3.41 19.6C5.12 20 12 20 12 20s6.88 0 8.59-.4a2.78 2.78 0 0 0 1.95-1.96A29 29 0 0 0 23 12a29 29 0 0 0-.46-5.58z"/><polygon points="9.75 15.02 15.5 12 9.75 8.98 9.75 15.02" fill="#050608"/></svg>
+      </a>
+    </div>
+  </div>
+
+  <div class="contact-form reveal reveal-delay-2">
+    <h3 style="font-family:'Syne',sans-serif; font-size:1.3rem; font-weight:700; margin-bottom:28px;">Send a Message</h3>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Your Name</label>
+        <input type="text" placeholder="John Doe">
+      </div>
+      <div class="form-group">
+        <label>Phone</label>
+        <input type="tel" placeholder="+91 XXXXX XXXXX">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Email</label>
+      <input type="email" placeholder="you@email.com">
+    </div>
+    <div class="form-group">
+      <label>Service Interested In</label>
+      <select>
+        <option>Web Development</option>
+        <option>UI/UX Design</option>
+        <option>Logo Design</option>
+        <option>Photo Editing</option>
+        <option>Digital Invitation</option>
+        <option>Admin & RBAC System</option>
+        <option>Custom Software</option>
+        <option>Billing & ERP System</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Message</label>
+      <textarea placeholder="Tell us about your project..."></textarea>
+    </div>
+    <button class="btn-primary" style="width:100%; cursor:none; font-size:0.85rem; letter-spacing:2px;">Send Message →</button>
+  </div>
+</section>
+
+<!-- FOOTER -->
+
+<footer>
+  <div class="footer-logo">JStudio</div>
+  <p class="footer-copy">© 2025 JStudio. All rights reserved.</p>
+  <ul class="footer-links">
+    <li><a href="#services">Services</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</footer>
+
+<script>
+/* ── Custom Cursor ── */
+const cursor = document.getElementById('cursor');
+const ring   = document.getElementById('cursorRing');
+let mx = 0, my = 0, rx = 0, ry = 0;
+document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+(function animCursor() {
+  cursor.style.left = mx + 'px';
+  cursor.style.top  = my + 'px';
+  rx += (mx - rx) * 0.13;
+  ry += (my - ry) * 0.13;
+  ring.style.left = rx + 'px';
+  ring.style.top  = ry + 'px';
+  requestAnimationFrame(animCursor);
+})();
+
+/* ── Three.js Hero ── */
+(function() {
+  const canvas = document.getElementById('three-canvas');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setClearColor(0x000000, 0);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 200);
+  camera.position.set(0, 0, 32);
+
+  /* Particles */
+  const count = 3200;
+  const geo = new THREE.BufferGeometry();
+  const pos = new Float32Array(count * 3);
+  const sizes = new Float32Array(count);
+  for (let i = 0; i < count; i++) {
+    const r = 18 + Math.random() * 14;
+    const theta = Math.random() * Math.PI * 2;
+    const phi   = Math.acos(2 * Math.random() - 1);
+    pos[i*3]   = r * Math.sin(phi) * Math.cos(theta);
+    pos[i*3+1] = r * Math.sin(phi) * Math.sin(theta);
+    pos[i*3+2] = r * Math.cos(phi);
+    sizes[i] = Math.random() * 1.8 + 0.4;
+  }
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute('size', new THREE.BufferAttribute(sizes, 1));
+
+  const mat = new THREE.PointsMaterial({
+    color: 0x00e5ff,
+    size: 0.18,
+    transparent: true,
+    opacity: 0.55,
+    sizeAttenuation: true,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+  });
+  const particles = new THREE.Points(geo, mat);
+  scene.add(particles);
+
+  /* Gold ring particles */
+  const geoG = new THREE.BufferGeometry();
+  const posG = new Float32Array(800 * 3);
+  for (let i = 0; i < 800; i++) {
+    const angle = (i / 800) * Math.PI * 2 + Math.random() * 0.3;
+    const r = 10 + (Math.random() - 0.5) * 4;
+    posG[i*3]   = r * Math.cos(angle);
+    posG[i*3+1] = (Math.random() - 0.5) * 5;
+    posG[i*3+2] = r * Math.sin(angle);
+  }
+  geoG.setAttribute('position', new THREE.BufferAttribute(posG, 3));
+  const matG = new THREE.PointsMaterial({
+    color: 0xf5c842,
+    size: 0.22,
+    transparent: true,
+    opacity: 0.7,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+  });
+  const goldRing = new THREE.Points(geoG, matG);
+  scene.add(goldRing);
+
+  /* Wireframe icosahedron */
+  const icoGeo = new THREE.IcosahedronGeometry(7, 1);
+  const icoMat = new THREE.MeshBasicMaterial({
+    color: 0x7c3aed,
+    wireframe: true,
+    transparent: true,
+    opacity: 0.18,
+  });
+  const ico = new THREE.Mesh(icoGeo, icoMat);
+  scene.add(ico);
+
+  /* Ambient light & mouse parallax */
+  let mouseX = 0, mouseY = 0;
+  document.addEventListener('mousemove', e => {
+    mouseX = (e.clientX / window.innerWidth  - 0.5) * 2;
+    mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+  });
+
+  let t = 0;
+  (function animate() {
+    requestAnimationFrame(animate);
+    t += 0.004;
+    particles.rotation.y = t * 0.12;
+    particles.rotation.x = t * 0.04;
+    goldRing.rotation.y  = -t * 0.18;
+    goldRing.rotation.x  = t * 0.03;
+    ico.rotation.y = t * 0.22;
+    ico.rotation.x = t * 0.14;
+    camera.position.x += (mouseX * 3 - camera.position.x) * 0.04;
+    camera.position.y += (-mouseY * 2 - camera.position.y) * 0.04;
+    camera.lookAt(scene.position);
+    renderer.render(scene, camera);
+  })();
+
+  window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+})();
+
+/* ── Scroll Reveal ── */
+const reveals = document.querySelectorAll('.reveal');
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+reveals.forEach(el => observer.observe(el));
+
+/* ── Smooth anchor ── */
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    const t = document.querySelector(a.getAttribute('href'));
+    if (t) t.scrollIntoView({ behavior: 'smooth' });
+  });
+});
+</script>
+
+</body>
+</html>
